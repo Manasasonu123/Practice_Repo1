@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Registration</title>
+  <link href="student_reg.css" rel="stylesheet" type="text/css">
+  <!-- <style>
+    body { font-family: Arial; margin: 20px; }
+    form, table { margin-bottom: 20px; }
+    table, th, td { border: 1px solid black; border-collapse: collapse; }
+    th, td { padding: 6px 10px; text-align: center; }
+  </style> -->
+</head>
+<body>
+  <div class="container">
+    <h2>Student Registration System</h2>
+   
+    <form id="studentForm">
+      <input type="hidden" id="editIndex">
+      
+      <div class="form-group">
+        <label for="name" class="required">Full Name</label>
+        <input type="text" id="name" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="dob" class="required">Date of Birth</label>
+          <input type="date" id="dob" required>
+        </div>
+        <div class="form-group">
+          <label for="gender" class="required">Gender</label>
+          <select id="gender" name="gender" required>
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="email" class="required">Email</label>
+          <input type="email" id="email" required>
+        </div>
+        <div class="form-group">
+          <label for="phno" class="required">Phone Number</label>
+          <input type="number" id="phno" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="address" class="required">Address</label>
+        <input type="text" id="address" required>
+      </div>
+
+      <div class="form-group">
+        <label for="course" class="required">Select Course</label>
+        <input type="text" name="course" id="course" list="courses" required>
+        <datalist id="courses">
+          <option value="Computer Science">Computer Science</option>
+          <option value="Information Technology">Information Technology</option>
+          <option value="Electronics & Communication">Electronics & Communication</option>
+          <option value="Mechanical Engineering">Mechanical Engineering</option>
+          <option value="Civil Engineering">Civil Engineering</option>
+          <option value="Electrical Engineering">Electrical Engineering</option>
+          <option value="Business Administration">Business Administration</option>
+          <option value="Commerce">Commerce</option>
+          <option value="Arts">Arts</option>
+        </datalist>
+      </div>
+
+      <button type="submit">Save Student</button>
+    </form>
+   
+    <table id="studentTable">
+      <thead>
+        <tr>
+          <th>Full Name</th>
+          <th>DOB</th>
+          <th>Gender</th>
+          <th>Email</th>
+          <th>Phone Number</th>
+          <th>Address</th>
+          <th>Course</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+ 
+  <script>
+    let students = [];
+    const form = document.getElementById("studentForm");
+    const tableBody = document.querySelector("#studentTable tbody");
+    const nameInput = document.getElementById("name");
+    const dobInput = document.getElementById("dob");
+    const genderInput = document.getElementById("gender");
+    const emailInput = document.getElementById("email");
+    const phoneInput = document.getElementById("phno");
+    const addressInput = document.getElementById("address");
+    const courseInput = document.getElementById("course"); // Now correctly references id="course"
+    const editIndex = document.getElementById("editIndex");
+ 
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const student = { 
+        name: nameInput.value, 
+        dob: dobInput.value,
+        gender: genderInput.value,
+        email: emailInput.value, 
+        phone: phoneInput.value,
+        address: addressInput.value,
+        course: courseInput.value // This will now work correctly
+      };
+      
+      if (editIndex.value) {
+        students[editIndex.value] = student; // update
+        editIndex.value = "";
+      } else {
+        students.push(student); // add
+      }
+      form.reset();
+      renderTable();
+    });
+ 
+    function renderTable() {
+      tableBody.innerHTML = "";
+      students.forEach((s, i) => {
+        tableBody.innerHTML += `
+          <tr>
+            <td>${s.name}</td>
+            <td>${s.dob}</td>
+            <td>${s.gender}</td>
+            <td>${s.email}</td>
+            <td>${s.phone}</td>
+            <td>${s.address}</td>
+            <td>${s.course}</td>
+            <td>
+              <button class="action-btn edit-btn" onclick="editStudent(${i})">Edit</button>
+              <button class="action-btn delete-btn" onclick="deleteStudent(${i})">Delete</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+   
+    function editStudent(i) {
+      const s = students[i];
+      nameInput.value = s.name;
+      dobInput.value = s.dob;
+      genderInput.value = s.gender;
+      emailInput.value = s.email;
+      phoneInput.value = s.phone;
+      addressInput.value = s.address;
+      courseInput.value = s.course;
+      editIndex.value = i;
+    }
+ 
+    function deleteStudent(i) {
+      if (confirm('Are you sure you want to delete this student?')) {
+        students.splice(i, 1);
+        renderTable();
+      }
+    }
+  </script>
+</body>
+</html>
+ 
